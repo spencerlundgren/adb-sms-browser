@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ADB SMS Browser</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="eyebrow">Local ADB tool</p>
+        <h1>SMS Browser</h1>
+      </div>
+      <button id="statusButton" type="button">Check Phone</button>
+    </header>
+
+    <main>
+      <nav class="tabs" aria-label="App sections">
+        <button id="messagesTab" type="button" class="tab active">Messages</button>
+        <button id="callsTab" type="button" class="tab">Calls</button>
+        <button id="contactsTab" type="button" class="tab">Contacts</button>
+        <button id="deviceTab" type="button" class="tab">Device</button>
+      </nav>
+
+      <section id="messagesView" class="view active">
+        <section class="panel search-panel">
+          <form id="searchForm">
+            <label for="searchInput">Search messages</label>
+            <div class="search-row">
+              <input id="searchInput" name="q" type="search" placeholder="quote, landscape, appointment" autofocus>
+              <button type="submit">Search</button>
+            </div>
+          </form>
+          <div id="status" class="status">Connect your Android phone over ADB, then search SMS/MMS text.</div>
+        </section>
+
+        <section class="layout">
+          <aside class="panel results-panel">
+            <div class="panel-heading">
+              <h2>Results</h2>
+              <div class="result-actions">
+                <button id="recoverableMmsButton" type="button" class="secondary">Recoverable MMS</button>
+                <button id="recentButton" type="button" class="secondary">Conversations</button>
+              </div>
+            </div>
+            <div id="results" class="results empty">No results yet.</div>
+          </aside>
+
+          <section class="panel thread-panel">
+            <div class="panel-heading thread-heading">
+              <h2 id="threadTitle">Thread</h2>
+              <div class="thread-actions">
+                <button id="openContactButton" type="button" class="secondary" disabled>Open Contact</button>
+                <button id="createContactButton" type="button" class="secondary" disabled>Create Contact</button>
+                <button id="replyButton" type="button" class="secondary" disabled>Open Reply Draft</button>
+              </div>
+            </div>
+            <div id="thread" class="thread empty">Select a search result to load the surrounding conversation.</div>
+            <form id="inlineComposeForm" class="inline-compose disabled">
+              <div id="inlineComposeRecipient" class="compose-recipient">Open a thread to draft a message.</div>
+              <textarea id="inlineComposeBody" rows="3" placeholder="Type a draft message..." disabled></textarea>
+              <div class="compose-row">
+                <button id="inlineComposeButton" type="submit" disabled>Open Draft On Phone</button>
+              </div>
+              <p class="note">Text drafts open on the phone for review. This tool does not silently send messages.</p>
+            </form>
+          </section>
+        </section>
+      </section>
+
+      <section id="callsView" class="view">
+        <section class="panel calls-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Recent Calls</h2>
+              <p id="callsStatus" class="status">Load recent calls from the connected phone.</p>
+            </div>
+            <button id="refreshCallsButton" type="button">Refresh Calls</button>
+          </div>
+          <div id="callsList" class="calls-list empty">No calls loaded.</div>
+        </section>
+      </section>
+
+      <section id="contactsView" class="view">
+        <section class="contacts-layout">
+          <aside class="panel contacts-search-panel">
+            <form id="contactSearchForm">
+              <label for="contactSearchInput">Search contacts</label>
+              <div class="search-row">
+                <input id="contactSearchInput" name="q" type="search" placeholder="name or phone number">
+                <button type="submit">Search</button>
+              </div>
+            </form>
+            <button id="refreshContactsButton" type="button" class="secondary wide-button">Refresh Contacts</button>
+            <div id="contactStatus" class="status">Search or refresh contacts from the connected phone.</div>
+            <div id="contactsList" class="contacts-list empty">No contacts loaded.</div>
+          </aside>
+
+          <section class="panel create-contact-panel">
+            <h2>Create Contact</h2>
+            <form id="createContactForm">
+              <label for="newContactName">Name</label>
+              <input id="newContactName" name="name" placeholder="Optional name">
+              <label for="newContactPhone">Phone</label>
+              <input id="newContactPhone" name="phone" required placeholder="+1 555 123 4567">
+              <p class="note">This creates a local phone contact directly after confirmation.</p>
+              <button type="submit">Create Contact</button>
+            </form>
+          </section>
+
+          <section class="panel contact-tools-panel">
+            <h2>Contact Tools</h2>
+            <p class="note">Non-destructive backup and cleanup checks. Merge/delete is intentionally not implemented yet.</p>
+            <div class="contact-tool-actions">
+              <button id="exportContactsJsonButton" type="button" class="secondary">Backup JSON</button>
+              <button id="exportContactsVcfButton" type="button" class="secondary">Export vCard</button>
+              <button id="exportContactsCsvButton" type="button" class="secondary">Export CSV</button>
+              <button id="analyzeContactsButton" type="button">Analyze Contacts</button>
+            </div>
+            <div id="contactAnalysis" class="contact-analysis empty">No analysis run yet.</div>
+          </section>
+        </section>
+      </section>
+
+      <section id="deviceView" class="view">
+        <section class="panel device-summary-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Device Dashboard</h2>
+              <p id="deviceStatus" class="status">Load status and safe controls for the connected phone.</p>
+            </div>
+            <button id="refreshDeviceButton" type="button">Refresh Device</button>
+          </div>
+          <div id="deviceSummary" class="device-grid empty">No device status loaded.</div>
+        </section>
+
+        <section class="device-layout">
+          <section class="panel device-control-panel">
+            <h2>Quick Controls</h2>
+            <div class="control-list">
+              <form id="brightnessForm" class="control-card">
+                <div>
+                  <label for="brightnessInput">Brightness</label>
+                  <p class="note">Sets manual screen brightness from 0 to 255.</p>
+                </div>
+                <div class="brightness-control">
+                  <input id="brightnessInput" type="range" min="0" max="255" value="80">
+                  <span id="brightnessValue">80</span>
+                  <button type="submit" class="secondary">Set</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel apps-panel">
+            <div class="panel-heading">
+              <h2>User Apps</h2>
+              <div class="app-heading-actions">
+                <span id="appsCount" class="badge">0 apps</span>
+                <button id="forceStopRunningButton" type="button" class="secondary">Force Stop Running</button>
+              </div>
+            </div>
+            <div id="appsList" class="apps-list empty">Refresh the device dashboard to list user-installed apps.</div>
+          </section>
+        </section>
+      </section>
+
+      <dialog id="editContactDialog">
+        <form id="editContactForm" method="dialog">
+          <h2>Edit Contact</h2>
+          <input id="editContactId" name="contactId" type="hidden">
+          <label for="editContactName">Name</label>
+          <input id="editContactName" name="name" required>
+          <label for="editContactPhone">Primary Phone</label>
+          <input id="editContactPhone" name="phone" required>
+          <p class="note">This updates the local phone contact directly after confirmation. Extra phone numbers are preserved but not edited here.</p>
+          <div class="dialog-actions">
+            <button id="cancelEditContact" type="button" class="secondary">Cancel</button>
+            <button type="submit">Save Changes</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="composeDialog">
+        <form id="composeForm" method="dialog">
+          <h2>Open SMS Draft</h2>
+          <label for="composeTo">To</label>
+          <input id="composeTo" name="to" required>
+          <label for="composeBody">Message</label>
+          <textarea id="composeBody" name="body" rows="5" placeholder="Draft text"></textarea>
+          <p class="note">This opens a draft on your phone. It does not silently send.</p>
+          <div class="dialog-actions">
+            <button id="cancelCompose" type="button" class="secondary">Cancel</button>
+            <button type="submit">Open On Phone</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
